@@ -1,0 +1,49 @@
+{
+  "name": "MMA Analytics UFC Dark",
+  "dataColors": ["#D2162F", "#F2F2F2", "#8E8E8E", "#5A5A5A", "#8F1020", "#F04B5F", "#B9B9B9", "#2A2A2A"],
+  "background": "#080808",
+  "foreground": "#F4F4F4",
+  "tableAccent": "#D2162F",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "fontFamily": "Segoe UI",
+        "background": [
+          {
+            "color": { "solid": { "color": "#151515" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#333333" } },
+            "radius": 6
+          }
+        ],
+        "title": [
+          {
+            "fontColor": { "solid": { "color": "#F4F4F4" } },
+            "fontSize": 12,
+            "fontFamily": "Segoe UI Semibold"
+          }
+        ]
+      }
+    },
+    "card": {
+      "*": {
+        "labels": [
+          {
+            "fontSize": 28,
+            "color": { "solid": { "color": "#F4F4F4" } }
+          }
+        ],
+        "categoryLabels": [
+          {
+            "color": { "solid": { "color": "#B9B9B9" } }
+          }
+        ]
+      }
+    }
+  }
+}

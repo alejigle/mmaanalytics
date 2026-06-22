@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: stg_fights
+    description: Clean fight-level fact rows prepared for dbt marts.
+    columns:
+      - name: fight_id
+        tests:
+          - unique
+          - not_null
+      - name: event_key
+        tests:
+          - not_null
+      - name: weight_class_key
+        tests:
+          - not_null
+
+  - name: stg_fighter_results
+    description: Fighter-fight grain table used for fighter analytics.
+    columns:
+      - name: fight_id
+        tests:
+          - not_null
+      - name: fighter_key
+        tests:
+          - not_null
+
+  - name: mart_fighter_dominance
+    description: Fighter dominance scoring mart.
+    columns:
+      - name: fighter_key
+        tests:
+          - unique
+          - not_null
+
+  - name: mart_weight_class_profile
+    description: Division-level method and duration profile.
+    columns:
+      - name: weight_class
+        tests:
+          - unique
+          - not_null

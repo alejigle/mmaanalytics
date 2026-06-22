@@ -1,0 +1,23 @@
+select
+    fight_id,
+    event_key,
+    location_key,
+    weight_class_key,
+    method_key,
+    red_fighter_key,
+    blue_fighter_key,
+    winner_fighter_key,
+    loser_fighter_key,
+    result,
+    is_title_fight,
+    is_finish,
+    is_ko,
+    is_submission,
+    is_decision,
+    elapsed_seconds,
+    scheduled_seconds,
+    total_sig_strikes_landed,
+    total_sig_strikes_attempted,
+    total_takedowns_landed,
+    total_takedowns_attempted
+from fact_fights

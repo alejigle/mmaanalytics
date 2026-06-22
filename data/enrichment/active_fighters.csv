@@ -1,0 +1,21 @@
+fighter_name,is_active,roster_status,primary_weight_class,rank_status,last_verified_date,source
+Alex Pereira,true,Active,Light Heavyweight,Champion,2026-06-18,manual_enrichment
+Charles Oliveira,true,Active,Lightweight,Contender,2026-06-18,manual_enrichment
+Ciryl Gane,true,Active,Heavyweight,Contender,2026-06-18,manual_enrichment
+Conor McGregor,true,Active,Welterweight,Inactive-ranked,2026-06-18,manual_enrichment
+Eddie Alvarez,false,Former UFC,Lightweight,Former champion,2026-06-18,manual_enrichment
+Georges St-Pierre,false,Retired,Welterweight,Hall of fame,2026-06-18,manual_enrichment
+Holly Holm,false,Former UFC,Women's Bantamweight,Veteran,2026-06-18,manual_enrichment
+Islam Makhachev,true,Active,Lightweight,Champion,2026-06-18,manual_enrichment
+Israel Adesanya,true,Active,Middleweight,Contender,2026-06-18,manual_enrichment
+Jon Jones,false,Retired/Release requested,Heavyweight,Former champion,2026-06-18,manual_enrichment
+Jorge Masvidal,false,Retired,Welterweight,Former contender,2026-06-18,manual_enrichment
+Justin Gaethje,true,Active,Lightweight,Contender,2026-06-18,manual_enrichment
+Kamaru Usman,true,Active,Welterweight,Contender,2026-06-18,manual_enrichment
+Khabib Nurmagomedov,false,Retired,Lightweight,Former champion,2026-06-18,manual_enrichment
+Max Holloway,true,Active,Featherweight,Contender,2026-06-18,manual_enrichment
+Michael Bisping,false,Retired,Middleweight,Former champion,2026-06-18,manual_enrichment
+Michael Chandler,true,Active,Lightweight,Contender,2026-06-18,manual_enrichment
+Nate Diaz,false,Former UFC,Welterweight,Former contender,2026-06-18,manual_enrichment
+Ronda Rousey,false,Retired,Women's Bantamweight,Hall of fame,2026-06-18,manual_enrichment
+Yoel Romero,false,Former UFC,Middleweight,Former contender,2026-06-18,manual_enrichment

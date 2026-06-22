@@ -1,0 +1,7 @@
+mma_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data/warehouse/ufc_analytics.duckdb
+      threads: 4

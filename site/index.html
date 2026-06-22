@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MMA Analytics Dashboard | UFC Historical Performance Analysis</title>
+    <meta
+      name="description"
+      content="Senior Data Analyst portfolio project for UFC historical performance analytics with Python, SQL, DuckDB and Power BI."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#overview" aria-label="MMA Analytics home">
+        <span class="brand-mark">MMA</span>
+        <span>Analytics Dashboard</span>
+      </a>
+      <nav class="nav" aria-label="Page sections">
+        <a href="#architecture">Architecture</a>
+        <a href="#methodology">Methodology</a>
+        <a href="#model">Model</a>
+        <a href="#insights">Insights</a>
+        <a href="#compare">Compare</a>
+        <a href="#case-study">Case Study</a>
+        <a href="#powerbi">Power BI</a>
+        <a href="#interview">Interview</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="overview" class="hero section">
+        <div class="hero-copy">
+          <p class="eyebrow">Senior Data Analyst / Data Engineer Portfolio</p>
+          <h1>UFC Historical Performance Analysis</h1>
+          <p class="lead">
+            End-to-end analytics project for MMA fights: Python ETL, dimensional modeling,
+            DuckDB warehouse, advanced SQL, Power BI design and optional ML feature engineering.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="../README.md">Open README</a>
+            <a class="button" href="../sql/02_advanced_analytics.sql">View SQL</a>
+          </div>
+        </div>
+
+        <aside class="scoreboard" aria-label="Project KPI summary">
+          <div class="scoreboard-header">
+            <span>Portfolio Dataset</span>
+            <strong id="generated-from">data/processed</strong>
+          </div>
+          <div class="kpi-grid" id="kpi-grid"></div>
+        </aside>
+      </section>
+
+      <section class="section current-section" aria-label="Current roster and data freshness">
+        <div class="current-grid">
+          <article class="freshness-card">
+            <p class="eyebrow">Current Data Layer</p>
+            <h2>Active fighters and data freshness</h2>
+            <div class="freshness-stats" id="freshness-stats"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-title">
+              <span>Active Fighter Watchlist</span>
+              <small>Roster enrichment + recent form</small>
+            </div>
+            <div class="active-list" id="active-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="compare" class="section compare-section" aria-label="Fighter comparison lab">
+        <div class="section-heading">
+          <p class="eyebrow">Active Fighter Comparison</p>
+          <h2>Compare two active fighters</h2>
+          <p class="lead">
+            Select from a curated pool of roughly 50 active, ranked or high-visibility fighters.
+            The estimate is a portfolio model based on ESPN activity, record, win rate, recency,
+            experience and style indicators such as striking volume, takedowns and control time.
+          </p>
+        </div>
+        <div class="comparison-controls">
+          <label>
+            <span>Fighter A</span>
+            <select id="fighter-a-select"></select>
+          </label>
+          <label>
+            <span>Fighter B</span>
+            <select id="fighter-b-select"></select>
+          </label>
+        </div>
+        <div class="comparison-grid">
+          <article class="fighter-card" id="fighter-a-card"></article>
+          <article class="probability-card">
+            <span class="probability-label">Estimated win probability</span>
+            <strong id="matchup-probability">50 / 50</strong>
+            <div class="matchup-meter">
+              <div id="matchup-meter-a"></div>
+            </div>
+            <div class="model-explainability" id="model-explainability"></div>
+            <div class="matchup-summary" id="matchup-summary"></div>
+          </article>
+          <article class="fighter-card" id="fighter-b-card"></article>
+        </div>
+      </section>
+
+      <section id="espn" class="section espn-section" aria-label="ESPN UFC current card">
+        <div class="section-heading">
+          <p class="eyebrow">ESPN UFC Current Feed</p>
+          <h2>Historical coverage plus upcoming card context</h2>
+        </div>
+        <div class="espn-grid">
+          <article class="espn-card-main">
+            <div class="panel-title">
+              <span id="espn-event-title">ESPN UFC Event</span>
+              <small id="espn-event-date">Not loaded</small>
+            </div>
+            <div class="espn-summary" id="espn-summary"></div>
+            <div class="coverage-bars" id="espn-coverage"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-title">
+              <span>Fight Card</span>
+              <small>Next scheduled event from ESPN scoreboard</small>
+            </div>
+            <div class="fight-card-list" id="espn-fight-card"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section filters-section" aria-label="Interactive dashboard filters">
+        <div class="section-heading compact">
+          <p class="eyebrow">Interactive Mini Dashboard</p>
+          <h2>Filter the analytics view</h2>
+        </div>
+        <div class="filter-panel">
+          <label>
+            <span>Year</span>
+            <select id="year-filter"></select>
+          </label>
+          <label>
+            <span>Weight Class</span>
+            <select id="weight-filter"></select>
+          </label>
+          <label>
+            <span>Status / Result</span>
+            <select id="method-filter"></select>
+          </label>
+          <label>
+            <span>Event Country</span>
+            <select id="country-filter"></select>
+          </label>
+        </div>
+        <div class="filtered-kpis" id="filtered-kpis"></div>
+      </section>
+
+      <section class="section dashboard-strip" aria-label="Visual analytics preview">
+        <div class="panel wide">
+          <div class="panel-title">
+            <span>Status Mix</span>
+            <small>Final vs scheduled share for ESPN coverage</small>
+          </div>
+          <div class="method-layout">
+            <div class="donut" id="method-donut" aria-label="Method mix donut chart"></div>
+            <div class="legend" id="method-legend"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>Fight Trend</span>
+              <small>Volume by selected event year range</small>
+          </div>
+          <div class="spark-bars" id="year-bars"></div>
+        </div>
+      </section>
+
+      <section class="section deep-method-section" aria-label="Deep method of victory analytics">
+        <div class="section-heading">
+          <p class="eyebrow">Deep Stats Layer</p>
+          <h2>How fights finish by division</h2>
+          <p class="lead">
+            KO/TKO, submission and decision analysis comes from the warehouse fight-stat layer,
+            because ESPN scoreboard coverage does not expose method-of-victory detail.
+          </p>
+        </div>
+        <div class="deep-method-grid">
+          <article class="panel wide">
+            <div class="panel-title">
+              <span>Method Heatmap by Division</span>
+              <small>KO/TKO vs submission vs decision</small>
+            </div>
+            <div class="heatmap" id="deep-method-heatmap"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-title">
+              <span>Deep Method Mix</span>
+              <small>Warehouse outcome detail</small>
+            </div>
+            <div class="method-leader-list" id="deep-method-leaders"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="business" class="section two-column">
+        <div>
+          <p class="eyebrow">Business Problem</p>
+          <h2>What decisions can a sports organization make?</h2>
+        </div>
+        <div class="text-block">
+          <p>
+            The dashboard helps executives, matchmakers and performance teams identify dominant
+            fighters, action-heavy divisions, event quality, geographic talent pools and historical
+            changes in fight outcomes.
+          </p>
+          <div class="decision-grid">
+            <article>
+              <h3>Scouting</h3>
+              <p>Compare fighters by win rate, finish profile, activity and title-fight performance.</p>
+            </article>
+            <article>
+              <h3>Event Strategy</h3>
+              <p>Prioritize cards and divisions with stronger finish rates and audience-friendly styles.</p>
+            </article>
+            <article>
+              <h3>Market Expansion</h3>
+              <p>Analyze countries producing winners, title contenders and event demand signals.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="architecture" class="section">
+        <div class="section-heading">
+          <p class="eyebrow">Architecture</p>
+          <h2>From raw fights to executive dashboard</h2>
+        </div>
+        <div class="flow">
+          <div class="flow-node">
+            <span>01</span>
+            <strong>Source</strong>
+            <p>UFCStats, CSV extracts or Kaggle prototype data.</p>
+          </div>
+          <div class="flow-node">
+            <span>02</span>
+            <strong>Python ETL</strong>
+            <p>Extract, clean, standardize and derive analytics-ready metrics.</p>
+          </div>
+          <div class="flow-node">
+            <span>03</span>
+            <strong>DuckDB Warehouse</strong>
+            <p>Star schema tables, marts and SQL views for analysis.</p>
+          </div>
+          <div class="flow-node">
+            <span>04</span>
+            <strong>Power BI</strong>
+            <p>Semantic model, DAX measures and six dashboard pages.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="methodology" class="section methodology-section">
+        <div class="section-heading">
+          <p class="eyebrow">Data Methodology</p>
+          <h2>Source trust and modeling boundaries</h2>
+          <p class="lead">
+            The project separates broad coverage, deep fight statistics and style priors so the
+            dashboard does not pretend every source answers the same question.
+          </p>
+        </div>
+        <div class="methodology-grid">
+          <article>
+            <span>Coverage Layer</span>
+            <h3>ESPN UFC Scoreboard</h3>
+            <p>Used for event coverage, current cards, fighter activity, recency, records and headshots across 1993-2026.</p>
+            <strong>9,267 fights · 891 events</strong>
+          </article>
+          <article>
+            <span>Deep Stats Layer</span>
+            <h3>DuckDB Warehouse</h3>
+            <p>Used for methods, significant strikes, takedowns, control time, fight duration and title-fight metrics.</p>
+            <strong>100 demo fights · 20 per division</strong>
+          </article>
+          <article>
+            <span>Style Layer</span>
+            <h3>Curated Active Profiles</h3>
+            <p>Used only in the matchup lab to enrich style labels such as grappler, striker, wrestler or hybrid.</p>
+            <strong>50 featured active fighters</strong>
+          </article>
+          <article>
+            <span>Limitation</span>
+            <h3>Method Detail Gap</h3>
+            <p>ESPN scoreboard exposes status like Final/Scheduled, but not KO, submission, strikes or control. Those remain in the deep layer.</p>
+            <strong>No mixed-source false precision</strong>
+          </article>
+        </div>
+      </section>
+
+      <section id="model" class="section">
+        <div class="section-heading">
+          <p class="eyebrow">Data Model</p>
+          <h2>Star schema optimized for BI</h2>
+        </div>
+        <div class="model-grid">
+          <article class="fact-card">
+            <span>Fact</span>
+            <h3>fact_fights</h3>
+            <p>One row per UFC fight with outcome flags, duration, strikes, takedowns and title status.</p>
+          </article>
+          <article>
+            <span>Dim</span>
+            <h3>dim_fighters</h3>
+            <p>Fighter profile, country, stance, height, reach and birth date.</p>
+          </article>
+          <article>
+            <span>Dim</span>
+            <h3>dim_events</h3>
+            <p>Event name, date, year, month and event type.</p>
+          </article>
+          <article>
+            <span>Dim</span>
+            <h3>dim_weight_classes</h3>
+            <p>Weight class, gender and official upper limit.</p>
+          </article>
+          <article>
+            <span>Dim</span>
+            <h3>dim_methods</h3>
+            <p>Method normalization into KO/TKO, submission, decision and other groups.</p>
+          </article>
+          <article>
+            <span>Dim</span>
+            <h3>dim_locations</h3>
+            <p>Event city, region, country and optional geographic coordinates.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="insights" class="section">
+        <div class="section-heading">
+          <p class="eyebrow">Exploratory Analysis</p>
+          <h2>Questions answered by the project</h2>
+        </div>
+        <div class="viz-lab">
+          <article class="panel">
+            <div class="panel-title">
+              <span>Fighter Activity Radar</span>
+              <small>ESPN recency and results profile</small>
+            </div>
+            <svg id="fighter-radar" viewBox="0 0 360 310" role="img" aria-label="Fighter radar chart"></svg>
+          </article>
+          <article class="panel">
+            <div class="panel-title">
+              <span>Win vs Recency Scatter</span>
+              <small>Fighter activity profiles</small>
+            </div>
+            <svg id="fighter-scatter" viewBox="0 0 420 320" role="img" aria-label="Fighter scatter plot"></svg>
+          </article>
+          <article class="panel">
+            <div class="panel-title">
+              <span>Status Heatmap</span>
+              <small>Weight class x final/scheduled</small>
+            </div>
+            <div class="heatmap" id="method-heatmap"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-title">
+              <span>Outcome Flow</span>
+              <small>Sankey-style summary</small>
+            </div>
+            <svg id="outcome-flow" viewBox="0 0 430 320" role="img" aria-label="Outcome flow diagram"></svg>
+          </article>
+        </div>
+        <div class="analytics-grid">
+          <div class="panel">
+            <div class="panel-title">
+              <span>Top Activity Score</span>
+              <small>ESPN current-form ranking</small>
+            </div>
+            <div class="ranking" id="fighter-ranking"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <span>Weight Class Coverage</span>
+              <small>Volume or finish rates by division</small>
+            </div>
+            <div class="bar-list" id="weight-bars"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <span>Event Leaders</span>
+              <small>Filtered events by selected layer</small>
+            </div>
+            <div class="event-list" id="event-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <span>Country Signals</span>
+              <small>Wins and title wins</small>
+            </div>
+            <div class="country-list" id="country-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <p class="eyebrow">KPIs</p>
+          <h2>Metric definitions for the semantic layer</h2>
+        </div>
+        <div class="metric-grid">
+          <article><h3>Win Rate</h3><p>wins / fighter appearances</p></article>
+          <article><h3>Finish Rate</h3><p>finished fights / total fights</p></article>
+          <article><h3>Knockout Rate</h3><p>KO/TKO fights / total fights</p></article>
+          <article><h3>Submission Rate</h3><p>submission fights / total fights</p></article>
+          <article><h3>Average Fight Time</h3><p>avg elapsed seconds / 60</p></article>
+          <article><h3>Title Success</h3><p>title wins / title appearances</p></article>
+          <article><h3>Strikes per Minute</h3><p>significant strikes landed / fight minutes</p></article>
+          <article><h3>Takedown Accuracy</h3><p>takedowns landed / takedowns attempted</p></article>
+        </div>
+      </section>
+
+      <section id="powerbi" class="section">
+        <div class="section-heading">
+          <p class="eyebrow">Power BI</p>
+          <h2>Six-page dashboard blueprint</h2>
+        </div>
+        <div class="page-grid">
+          <article><span>01</span><h3>Executive Overview</h3><p>KPIs, trends, method mix and top fighters.</p></article>
+          <article><span>02</span><h3>Fighter Analysis</h3><p>Radar profile, fight history and dominance components.</p></article>
+          <article><span>03</span><h3>Weight Class Analysis</h3><p>Heatmaps, finish profile and duration by division.</p></article>
+          <article><span>04</span><h3>Event Analytics</h3><p>Event rankings, finishes and Sankey-ready method flow.</p></article>
+          <article><span>05</span><h3>Geographic Analysis</h3><p>Countries, event locations and title-fight winners.</p></article>
+          <article><span>06</span><h3>Historical Trends</h3><p>Moving averages, method mix and UFC evolution.</p></article>
+        </div>
+      </section>
+
+      <section id="case-study" class="section case-study-section">
+        <div class="section-heading">
+          <p class="eyebrow">Recruiter Case Study</p>
+          <h2>How to explain the project in an interview</h2>
+        </div>
+        <div class="case-study-grid">
+          <article>
+            <span>01</span>
+            <h3>Business Framing</h3>
+            <p>Designed for matchmakers, scouting teams and performance analysts who need to compare activity, style and division trends.</p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>Engineering Decisions</h3>
+            <p>Separated ESPN coverage from deep fight stats, generated reproducible demo stats and loaded marts into DuckDB for BI consumption.</p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>Analytics Tradeoffs</h3>
+            <p>Used explicit labels for source limitations and avoided using ESPN status fields as fake KO/submission metrics.</p>
+          </article>
+          <article>
+            <span>04</span>
+            <h3>Model Explainability</h3>
+            <p>The fighter comparator shows why a probability changes: striking volume, grappling pressure, control time, recency and experience.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section two-column">
+        <div>
+          <p class="eyebrow">Advanced SQL + ML</p>
+          <h2>Technical depth recruiters can probe</h2>
+        </div>
+        <div class="text-block split-list">
+          <article>
+            <h3>SQL</h3>
+            <p>
+              CTEs, window functions, ranking, moving averages, percentiles, win streaks and
+              sequential title-defense logic.
+            </p>
+          </article>
+          <article>
+            <h3>Machine Learning</h3>
+            <p>
+              Leakage-safe pre-fight features for winner prediction, KO probability, submission
+              probability and feature importance.
+            </p>
+          </article>
+          <article>
+            <h3>Data Engineering</h3>
+            <p>
+              Raw, processed and warehouse zones with reproducible Python modules and data quality checks.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="interview" class="section closing">
+        <p class="eyebrow">Interview Narrative</p>
+        <h2>What this project demonstrates</h2>
+        <p>
+          This is not just a dashboard. It shows business framing, data ingestion, cleaning,
+          dimensional modeling, metric engineering, advanced SQL, BI storytelling and optional
+          predictive modeling. A recruiter can ask about grain, leakage, DAX measures, title-defense
+          logic, warehouse design and dashboard tradeoffs.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="../docs/recruiter_talking_points.md">Interview Talking Points</a>
+          <a class="button" href="../docs/data_dictionary.md">Data Dictionary</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>MMA Analytics Dashboard</span>
+      <span>Python · SQL · DuckDB · Power BI · Machine Learning</span>
+    </footer>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

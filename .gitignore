@@ -48,3 +48,4 @@ frontend/.chrome-profile*/
 frontend/.chrome-*/
 frontend/.vite/
 coverage/
+output/

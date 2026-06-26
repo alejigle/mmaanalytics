@@ -80,6 +80,38 @@ function matchupProbability(profileA, profileB) {
   return clamp(raw, 0.08, 0.92);
 }
 
+const apiBaseUrl = (import.meta.env.VITE_MMA_API_URL || "").replace(/\/$/, "");
+const apiUrl = (path) => `${apiBaseUrl}${path}`;
+
+async function fetchJsonWithTimeout(url, timeoutMs = 3000) {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) {
+      throw new Error(`${url} returned ${response.status}`);
+    }
+    return await response.json();
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+async function loadProjectData() {
+  try {
+    const apiData = await fetchJsonWithTimeout(apiUrl("/api/project-data"), 2500);
+    return { ...apiData, runtimeSource: "custom_api" };
+  } catch (apiError) {
+    const staticUrl = `${import.meta.env.BASE_URL}data.json`;
+    const staticData = await fetchJsonWithTimeout(staticUrl, 7000);
+    return {
+      ...staticData,
+      runtimeSource: "static_json",
+      apiFallbackReason: apiError.message,
+    };
+  }
+}
+
 function metricComparisonRows(profileA, profileB) {
   return [
     ["Win rate", profileA.win_rate, profileB.win_rate, 100],
@@ -123,25 +155,39 @@ function App() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetch(`${import.meta.env.BASE_URL}data.json`, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Unable to load data.json (${response.status})`);
+    let mounted = true;
+    loadProjectData()
+      .then((payload) => {
+        if (mounted) {
+          setData(payload);
         }
-        return response.json();
       })
-      .then(setData)
       .catch((err) => {
-        if (err.name !== "AbortError") {
+        if (mounted) {
           setError(err.message);
         }
       });
-    return () => controller.abort();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
+  useEffect(() => {
+    if (!data || data.runtimeSource !== "custom_api" || typeof EventSource === "undefined") {
+      return undefined;
+    }
+
+    const events = new EventSource(apiUrl("/api/live"));
+    events.addEventListener("project-data", () => {
+      loadProjectData()
+        .then(setData)
+        .catch((err) => setError(err.message));
+    });
+    return () => events.close();
+  }, [data?.runtimeSource]);
+
   if (error) return <BootScreen title="Data load error" body={error} />;
-  if (!data) return <BootScreen title="Loading fight intelligence" body="Reading React data mart from frontend/public/data.json" />;
+  if (!data) return <BootScreen title="Loading fight intelligence" body="Connecting to the custom API, then falling back to the static data mart if needed." />;
 
   return <Dashboard data={data} />;
 }
@@ -222,10 +268,14 @@ function Topbar() {
 function HeroSection({ data }) {
   const summary = data.summary || {};
   const espnSummary = data.espn?.summary || {};
-  const sourceLabel = isEspnAnalytics(data)
+  const sourceLabel = data.runtimeSource === "custom_api"
+    ? "Custom MMA Analytics API + DuckDB/public data mart"
+    : isEspnAnalytics(data)
     ? "ESPN historical/current layer + DuckDB warehouse"
     : data.generatedFrom;
   const kpis = [
+    ["Delivery Mode", data.runtimeSource === "custom_api" ? "Custom API" : "Static JSON"],
+    ["Live Updates", data.runtimeSource === "custom_api" ? "SSE enabled" : "Fallback"],
     ["Analytics Fights", summary.fights],
     ["Fighters", summary.fighters],
     ["Active Fighters", summary.activeFighters],

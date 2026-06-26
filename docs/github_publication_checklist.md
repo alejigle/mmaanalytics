@@ -5,6 +5,7 @@ This repository is designed to be public-safe.
 ## Safe to commit
 
 - Source code in `src/`, `scripts/`, `sql/`, `dbt/`, `tests/`.
+- Custom API source in `api/`.
 - Documentation in `README.md`, `docs/`, `frontend/README.md`, `site/README.md`.
 - React source in `frontend/src/`, `frontend/public/`, `frontend/package.json`, `frontend/package-lock.json`.
 - Static portfolio source in `site/`.
@@ -21,6 +22,7 @@ This repository is designed to be public-safe.
 - Build outputs such as `frontend/dist/`.
 - Dependency folders such as `frontend/node_modules/`.
 - Browser profiles, caches, temporary files, local agent folders and OS metadata.
+- Personal generated exports such as `output/`.
 
 ## Data note
 

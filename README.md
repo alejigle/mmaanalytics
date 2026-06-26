@@ -28,6 +28,8 @@ flowchart LR
     C --> D["Data Warehouse: DuckDB o PostgreSQL"]
     D --> E["Semantic Layer: vistas, DAX y dataset Power BI"]
     E --> F["Power BI Dashboard"]
+    E --> J["Custom FastAPI Analytics API"]
+    J --> K["React Dashboard: live API + static fallback"]
 D --> G["SQL Analytics"]
 C --> H["ML Dataset opcional"]
 C --> I["Current Context: active roster, recent fights, freshness"]
@@ -127,6 +129,7 @@ erDiagram
 
 ```text
 .
+|-- api/
 |-- data/
 |   |-- raw/
 |   |-- interim/
@@ -190,6 +193,34 @@ Datos visuales del frontend:
 - `frontend/public/data.json`: generado por `python -m src.export_site_data`.
 - `src/export_site_data.py`: script para regenerar KPIs, rankings, perfiles activos, deep stats y graficas despues de correr el ETL.
 
+## Custom Analytics API
+
+El frontend ya no depende directamente de una API externa. Primero intenta leer una API propia en `api/` y, si no esta corriendo, cae automaticamente al archivo estatico `frontend/public/data.json`.
+
+```powershell
+pip install -r requirements.txt
+.\scripts\run_api.ps1
+cd frontend
+npm install
+npm run dev
+```
+
+Endpoints principales:
+
+- `GET /api/health`: salud del servicio, version del dataset y conteos.
+- `GET /api/project-data`: payload completo usado por React.
+- `GET /api/fights`: peleas filtrables por anio, division, metodo/status y pais.
+- `GET /api/fighters/active`: perfiles destacados de peleadores activos.
+- `GET /api/matchup`: comparador API para probabilidad estimada de victoria.
+- `GET /api/live`: Server-Sent Events para refrescar el dashboard cuando cambia el dataset local.
+- `POST /api/refresh`: recarga `frontend/public/data.json` desde disco.
+
+Para simular actualizacion en tiempo real, regenera el data mart y la API notificara a React por SSE:
+
+```powershell
+python -m src.export_site_data
+```
+
 La version anterior se mantiene en `site/index.html` como fallback estatico sin dependencias externas.
 
 Datos visuales del fallback estatico:
@@ -252,6 +283,7 @@ make all
 - Scaffold dbt para analytics engineering.
 - Pagina web interactiva lista para GitHub Pages.
 - Frontend React/Vite con UI tematizada para portafolio.
+- API propia en FastAPI para servir el data mart, exponer endpoints analiticos y emitir actualizaciones SSE.
 - Talking points tecnicos para entrevistas.
 
 ## Habilidades demostradas
